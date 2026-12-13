@@ -1,7 +1,10 @@
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import '../services/auth_service.dart';
+import 'package:provider/provider.dart';
+
+import '../data/services/auth_service.dart';
+import '../viewmodels/auth_viewmodel.dart';
 import 'sign_up_page.dart';
 
 class SignInPage extends StatefulWidget {
@@ -20,22 +23,23 @@ class _SignInPageState extends State<SignInPage> {
   bool isLoading = false;
 
   Future<void> signIn() async {
-    setState(() => isLoading = true);
+    final viewModel = context.read<AuthViewModel>();
 
-    try {
-      await _authService.signIn(
-        emailController.text.trim(),
-        passwordController.text.trim(),
-      );
-      // main.dart will automatically navigate to Home.
-    } on FirebaseAuthException catch (e) {
+    final success = await viewModel.signIn(
+      emailController.text.trim(),
+      passwordController.text.trim(),
+    );
+
+    if (!mounted) return;
+
+    if (!success) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message ?? 'Login failed')),
+        SnackBar(
+          content: Text(
+            viewModel.errorMessage ?? 'Login failed',
+          ),
+        ),
       );
-    } finally {
-      if (mounted) {
-        setState(() => isLoading = false);
-      }
     }
   }
 
@@ -99,15 +103,19 @@ class _SignInPageState extends State<SignInPage> {
 
                 const SizedBox(height: 25),
 
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton(
-                    onPressed: isLoading ? null : signIn,
-                    child: isLoading
-                        ? const CircularProgressIndicator()
-                        : const Text('Sign In'),
-                  ),
+                Consumer<AuthViewModel>(
+                  builder: (context, viewModel, child) {
+                    return SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: ElevatedButton(
+                        onPressed: viewModel.isLoading ? null : signIn,
+                        child: viewModel.isLoading
+                            ? const CircularProgressIndicator()
+                            : const Text('Sign In'),
+                      ),
+                    );
+                  },
                 ),
 
                 const SizedBox(height: 15),

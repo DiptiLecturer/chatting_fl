@@ -2,7 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_database/firebase_database.dart';
 
-import '../services/auth_service.dart';
+
+import '../data/services/auth_service.dart';
 import 'chat_page.dart';
 
 class HomePage extends StatefulWidget {
