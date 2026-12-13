@@ -68,6 +68,25 @@ class _ChatPageState extends State<ChatPage> {
     }
   }
 
+  Future<void> initializeChat() async {
+    try {
+      final membersRef = database
+          .ref('chats/$chatId/members');
+
+      await membersRef.child(user.uid).set(true);
+
+      debugPrint('Chat membership registered successfully');
+    } catch (e) {
+      debugPrint('Chat initialization error: $e');
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    initializeChat();
+  }
+
   @override
   void dispose() {
     messageController.dispose();
